@@ -32,7 +32,7 @@
   },
 
   // Use 'postCreateCommand' to run commands after the container is created.
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode && touch /home/vscode/.Xauthority",
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode && touch /home/vscode/.Xauthority && npx --yes skills@1.12.2 install -a codex --frozen-lockfile",
   "customizations": {
     "vscode": {
       "extensions": [

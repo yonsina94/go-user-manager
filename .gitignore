@@ -43,3 +43,8 @@ logs/
 repomix-output.md
 
 
+# Agent skills restored from skills-lock.json
+/.agents/skills/
+
+# Generated Graphify output
+/graphify-out/
