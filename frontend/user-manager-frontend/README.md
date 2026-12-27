@@ -15,7 +15,7 @@ El frontend está estructurado siguiendo la arquitectura **Feature-First (orient
 
 ```
 src/
-├── assets/                    # Archivos estáticos globales (imágenes, iconos)
+├── hooks/                     # Consultas paginadas compartidas (useSearchResults)
 ├── components/                # Componentes UI agnósticos al dominio (Design System)
 │   └── ui/                    # Modal (Compound Component), AvatarPreviewModal, UserAvatar, ImageCropperModal, Pagination
 ├── context/                   # Contextos globales (ThemeContext - Auto Dark Mode)
@@ -25,6 +25,7 @@ src/
 │   │   ├── context/           # AuthContext & AuthProvider
 │   │   ├── pages/             # LoginPage, RecoverPasswordPage (React 19 Form Actions)
 │   │   └── types/             # auth.types.ts
+│   ├── profile/               # Perfil del usuario autenticado
 │   ├── users/                 # Módulo de Gestión de Usuarios
 │   │   ├── components/        # UserForm
 │   │   ├── mappers/           # user.mapper.ts
@@ -39,11 +40,39 @@ src/
 ├── types/                     # Tipos globales de API (query.ts, response.ts)
 ├── utils/                     # Utilidades (gravatar.ts)
 ├── App.tsx                    # Enrutador principal de la aplicación
-├── main.tsx                   # Punto de entrada de React con ThemeProvider
+├── main.tsx                   # Punto de entrada de React con ThemeProvider y AuthProvider
 └── index.css                  # Estilos globales, tokens OKLCH y Tailwind CSS v4
 ```
 
 ---
+
+## Mantenimiento de los componentes React
+
+### Consultas paginadas
+
+[UsersPage](src/features/users/pages/UsersPage.tsx) y [AuditLogsPage](src/features/audit/pages/AuditLogsPage.tsx) construyen sus propios filtros. El hook [useSearchResults](src/hooks/useSearchResults.ts) gestiona la carga, los errores y la recarga.
+
+```tsx
+const search = useCallback(
+  () => apiService.searchUsers({
+    pagination: { page, length: pageSize },
+    filters: {},
+    orderBy: {},
+  }),
+  [page, pageSize],
+);
+
+const { items, totalCount, loading, error, reload } =
+  useSearchResults(search, "Error al buscar usuarios");
+```
+
+Incluye en las dependencias de `useCallback` cada valor que cambie la consulta. Después de guardar o eliminar un registro, llama a `reload()` para actualizar la página actual. Mientras llega la respuesta, las filas visibles pueden corresponder a la consulta anterior. El hook descarta las respuestas que llegan tarde.
+
+### Contextos y formularios
+
+[main.tsx](src/main.tsx) monta ambos proveedores. Importa `useAuth` desde [AuthContext.ts](src/features/auth/context/AuthContext.ts) y `useTheme` desde [ThemeContext.ts](src/context/ThemeContext.ts). Mantén los proveedores en archivos separados para que Fast Refresh pueda actualizar los componentes.
+
+[UserForm](src/features/users/components/UserForm.tsx) lee los valores iniciales al montarse. [EditUserModal](src/features/users/modals/EditUserModal.tsx) usa `key={user.id}` para conservar el borrador durante una actualización del mismo usuario y reiniciarlo al cambiar de usuario. Cerrar el modal descarta el borrador.
 
 ## 🛠️ Tecnologías y Librerías
 

@@ -1,9 +1,9 @@
 {
   "features": {
-    "ghcr.io/devcontainers/features/node:2.1.0": {
-      "version": "2.1.0",
-      "resolved": "ghcr.io/devcontainers/features/node@sha256:586c9a6f7dd40bd3ba2cd41e7f2f88dcc31fbe5d1442afcbf07ffbc66b686857",
-      "integrity": "sha256:586c9a6f7dd40bd3ba2cd41e7f2f88dcc31fbe5d1442afcbf07ffbc66b686857"
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "2.1.2",
+      "resolved": "ghcr.io/devcontainers/features/node@sha256:20ac718cc67e7999a9d3fbb8387f1a3a5d53ecbd41fe7c075ebadb8e9b431b17",
+      "integrity": "sha256:20ac718cc67e7999a9d3fbb8387f1a3a5d53ecbd41fe7c075ebadb8e9b431b17"
     },
     "ghcr.io/meaningful-ooo/devcontainer-features/homebrew:2": {
       "version": "2.0.5",
@@ -11,9 +11,9 @@
       "integrity": "sha256:c49ba0f6275bdd0474f4c7fcf37fc84b5739838b110c7da9c16d6a409ae48a86"
     },
     "ghcr.io/nikobockerman/devcontainer-features/fish-persistent-data:2": {
-      "version": "2.0.3",
-      "resolved": "ghcr.io/nikobockerman/devcontainer-features/fish-persistent-data@sha256:dd058881255848fa7d00c60a8b591e912346f6b839189574e2dae80c623af89b",
-      "integrity": "sha256:dd058881255848fa7d00c60a8b591e912346f6b839189574e2dae80c623af89b"
+      "version": "2.0.5",
+      "resolved": "ghcr.io/nikobockerman/devcontainer-features/fish-persistent-data@sha256:713863195b76b3e0739a2e39a12a9de85eceac80db305d5c2f6f5322d1868b2c",
+      "integrity": "sha256:713863195b76b3e0739a2e39a12a9de85eceac80db305d5c2f6f5322d1868b2c"
     }
   }
 }

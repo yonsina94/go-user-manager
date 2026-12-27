@@ -8,23 +8,23 @@ import { UserCheck, ShieldCheck, Save, KeyRound, CheckCircle2, AlertCircle } fro
 /* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app */
 
 const Card = styled.div.attrs({
-  className: "bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-2xl p-6 shadow-sm",
+  className: "bg-paper-2 border border-rule rounded-2xl p-6 shadow-sm",
 })``;
 
 const AlertBox = styled.div.attrs<{ $type: "success" | "error" }>((props) => ({
   className: `p-3.5 rounded-xl text-sm mb-4 border transition-colors flex items-center space-x-2 font-medium ${
     props.$type === "success"
-      ? "bg-[var(--color-success-bg)] border-[var(--color-success)]/30 text-[var(--color-success)]"
-      : "bg-[var(--color-danger-bg)] border-[var(--color-danger)]/30 text-[var(--color-danger)]"
+      ? "bg-(--color-success-bg) border-(--color-success)/30 text-(--color-success)"
+      : "bg-(--color-danger-bg) border-(--color-danger)/30 text-(--color-danger)"
   }`,
 }))``;
 
 const Button = styled.button.attrs({
-  className: "w-full px-4 py-2.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] disabled:opacity-50 text-[var(--color-accent-ink)] font-semibold text-sm rounded-xl shadow-sm transition-colors duration-150 cursor-pointer flex items-center justify-center space-x-2",
+  className: "w-full px-4 py-2.5 bg-accent hover:bg-accent-hover disabled:opacity-50 text-accent-ink font-semibold text-sm rounded-xl shadow-sm transition-colors duration-150 cursor-pointer flex items-center justify-center space-x-2",
 })``;
 
 const Input = styled.input.attrs({
-  className: "w-full px-3.5 py-2.5 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper)] text-[var(--color-ink)] focus:outline-none transition-colors",
+  className: "w-full px-3.5 py-2.5 text-sm border border-rule rounded-xl bg-paper text-ink focus:outline-none transition-colors",
 })``;
 
 export const ProfilePage = () => {
@@ -97,13 +97,13 @@ export const ProfilePage = () => {
               }}
             />
             <div className="text-center md:text-left">
-              <h1 className="font-display text-2xl font-bold text-[var(--color-ink)] tracking-tight">
+              <h1 className="font-display text-2xl font-bold text-ink tracking-tight">
                 {user.name} {user.lastname}
               </h1>
-              <p className="text-sm text-[var(--color-ink-2)] mt-1 font-mono">
+              <p className="text-sm text-ink-2 mt-1 font-mono">
                 @{user.username} • {user.email}
               </p>
-              <span className="inline-block mt-3 px-3 py-1 bg-[var(--color-paper-3)] text-[var(--color-ink)] rounded-full text-xs font-mono uppercase tracking-wider">
+              <span className="inline-block mt-3 px-3 py-1 bg-paper-3 text-ink rounded-full text-xs font-mono uppercase tracking-wider">
                 {user.role}
               </span>
             </div>
@@ -113,17 +113,17 @@ export const ProfilePage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Formulario 1: Datos Personales */}
             <Card>
-              <h2 className="font-display text-lg font-semibold text-[var(--color-ink)] mb-4 flex items-center space-x-2">
-                <UserCheck className="w-5 h-5 text-[var(--color-accent)] stroke-[2]" />
+              <h2 className="font-display text-lg font-semibold text-ink mb-4 flex items-center space-x-2">
+                <UserCheck className="w-5 h-5 text-accent stroke-2" />
                 <span>Datos Personales</span>
               </h2>
     
               {profileMessage && (
                 <AlertBox $type={profileMessage.type}>
                   {profileMessage.type === "success" ? (
-                    <CheckCircle2 className="w-4 h-4 stroke-[2]" />
+                    <CheckCircle2 className="w-4 h-4 stroke-2" />
                   ) : (
-                    <AlertCircle className="w-4 h-4 stroke-[2]" />
+                    <AlertCircle className="w-4 h-4 stroke-2" />
                   )}
                   <span>{profileMessage.text}</span>
                 </AlertBox>
@@ -131,7 +131,7 @@ export const ProfilePage = () => {
     
               <form action={handleUpdateProfile} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-2)] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-2 mb-1.5">
                     Nombre
                   </label>
                   <Input
@@ -143,7 +143,7 @@ export const ProfilePage = () => {
                 </div>
     
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-2)] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-2 mb-1.5">
                     Apellido
                   </label>
                   <Input
@@ -155,19 +155,19 @@ export const ProfilePage = () => {
                 </div>
     
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-2)] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-2 mb-1.5">
                     Correo Electrónico (Lectura)
                   </label>
                   <input
                     type="email"
                     value={user.email}
-                    className="w-full px-3.5 py-2.5 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper-3)] text-[var(--color-ink-2)] cursor-not-allowed font-mono"
+                    className="w-full px-3.5 py-2.5 text-sm border border-rule rounded-xl bg-paper-3 text-ink-2 cursor-not-allowed font-mono"
                     disabled
                   />
                 </div>
     
                 <Button type="submit" disabled={isProfilePending}>
-                  <Save className="w-4 h-4 stroke-[2]" />
+                  <Save className="w-4 h-4 stroke-2" />
                   <span>{isProfilePending ? "Guardando..." : "Guardar Cambios"}</span>
                 </Button>
               </form>
@@ -175,17 +175,17 @@ export const ProfilePage = () => {
     
             {/* Formulario 2: Cambiar Contraseña */}
             <Card>
-              <h2 className="font-display text-lg font-semibold text-[var(--color-ink)] mb-4 flex items-center space-x-2">
-                <ShieldCheck className="w-5 h-5 text-[var(--color-accent)] stroke-[2]" />
+              <h2 className="font-display text-lg font-semibold text-ink mb-4 flex items-center space-x-2">
+                <ShieldCheck className="w-5 h-5 text-accent stroke-2" />
                 <span>Seguridad y Contraseña</span>
               </h2>
     
               {passwordMessage && (
                 <AlertBox $type={passwordMessage.type}>
                   {passwordMessage.type === "success" ? (
-                    <CheckCircle2 className="w-4 h-4 stroke-[2]" />
+                    <CheckCircle2 className="w-4 h-4 stroke-2" />
                   ) : (
-                    <AlertCircle className="w-4 h-4 stroke-[2]" />
+                    <AlertCircle className="w-4 h-4 stroke-2" />
                   )}
                   <span>{passwordMessage.text}</span>
                 </AlertBox>
@@ -193,7 +193,7 @@ export const ProfilePage = () => {
     
               <form action={handleUpdatePassword} className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-2)] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-2 mb-1.5">
                     Contraseña Actual
                   </label>
                   <Input
@@ -205,7 +205,7 @@ export const ProfilePage = () => {
                 </div>
     
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-2)] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-2 mb-1.5">
                     Nueva Contraseña
                   </label>
                   <Input
@@ -218,7 +218,7 @@ export const ProfilePage = () => {
                 </div>
     
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-2)] mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink-2 mb-1.5">
                     Confirmar Nueva Contraseña
                   </label>
                   <Input
@@ -231,7 +231,7 @@ export const ProfilePage = () => {
                 </div>
     
                 <Button type="submit" disabled={isPasswordPending}>
-                  <KeyRound className="w-4 h-4 stroke-[2]" />
+                  <KeyRound className="w-4 h-4 stroke-2" />
                   <span>{isPasswordPending ? "Actualizando..." : "Cambiar Contraseña"}</span>
                 </Button>
               </form>

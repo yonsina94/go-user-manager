@@ -8,8 +8,9 @@
   "features": {
     "ghcr.io/meaningful-ooo/devcontainer-features/homebrew:2": {},
     "ghcr.io/nikobockerman/devcontainer-features/fish-persistent-data:2": {},
-    "ghcr.io/devcontainers/features/node:2.1.0": {
-      "version": "lts"
+    "ghcr.io/devcontainers/features/node:2": {
+      "version": "26.15.1",
+      "pnpmVersion": "12.30.1"
     }
   },
 
@@ -32,7 +33,7 @@
   },
 
   // Use 'postCreateCommand' to run commands after the container is created.
-  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode && touch /home/vscode/.Xauthority && npx --yes skills@1.12.2 install -a codex --frozen-lockfile",
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode && touch /home/vscode/.Xauthority && bash .devcontainer/restore-mcp.sh && npx --yes skills@1.12.2 install -a codex --frozen-lockfile && bash .devcontainer/restore-ponytail.sh",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -45,7 +46,7 @@
         "cweijan.vscode-database-client2"
       ]
     }
-  },
+  }
 
   // Uncomment to connect as root instead. More info: https://aka.ms/dev-containers-non-root.
   // "remoteUser": "root"

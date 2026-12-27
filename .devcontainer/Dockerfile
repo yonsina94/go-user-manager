@@ -1,4 +1,5 @@
-FROM mcr.microsoft.com/devcontainers/go:2-1.26-trixie
+FROM mcr.microsoft.com/devcontainers/go:2-1.27-trixie
+ENV GOTOOLCHAIN=auto
 
 # Install additional OS packages for CLI & clipboard support
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \

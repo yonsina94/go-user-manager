@@ -38,20 +38,20 @@ export const AvatarPreviewModal = ({
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 text-left relative overflow-hidden animate-modal-card"
+                className="bg-paper-2 border border-rule rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-5 text-left relative overflow-hidden animate-modal-card"
             >
                 {/* Header */}
-                <div className="flex items-center justify-between pb-3 border-b border-[var(--color-rule)]">
+                <div className="flex items-center justify-between pb-3 border-b border-rule">
                     <div className="flex items-center space-x-3 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-[var(--color-accent)] flex items-center justify-center text-[var(--color-accent-ink)] shrink-0">
-                            <UserIcon className="w-4 h-4 stroke-[2]" />
+                        <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center text-accent-ink shrink-0">
+                            <UserIcon className="w-4 h-4 stroke-2" />
                         </div>
                         <div className="min-w-0">
-                            <h2 className="font-display text-base font-bold text-[var(--color-ink)] truncate tracking-tight">
+                            <h2 className="font-display text-base font-bold text-ink truncate tracking-tight">
                                 {name}
                             </h2>
                             {email && (
-                                <p className="text-xs text-[var(--color-ink-2)] truncate font-mono">
+                                <p className="text-xs text-ink-2 truncate font-mono">
                                     {email}
                                 </p>
                             )}
@@ -62,7 +62,7 @@ export const AvatarPreviewModal = ({
                         <button
                             onClick={onClose}
                             title="Cerrar (Esc)"
-                            className="p-2 rounded-xl text-[var(--color-ink-2)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-3)] transition-colors cursor-pointer"
+                            className="p-2 rounded-xl text-ink-2 hover:text-ink hover:bg-paper-3 transition-colors cursor-pointer"
                         >
                             <X className="w-4 h-4 stroke-[1.75]" />
                         </button>
@@ -70,11 +70,11 @@ export const AvatarPreviewModal = ({
                 </div>
 
                 {/* Main Extended Avatar View */}
-                <div className="flex justify-center items-center py-2 bg-[var(--color-paper-3)] rounded-2xl p-4 border border-[var(--color-rule)]">
+                <div className="flex justify-center items-center py-2 bg-paper-3 rounded-2xl p-4 border border-rule">
                     <img
                         src={imageSrc}
                         alt={`Foto de perfil extendida de ${name}`}
-                        className="max-h-[65vh] w-auto max-w-full object-contain rounded-2xl shadow-lg border-2 border-[var(--color-paper-2)] select-none transition-transform duration-200 hover:scale-[1.01]"
+                        className="max-h-[65vh] w-auto max-w-full object-contain rounded-2xl shadow-lg border-2 border-paper-2 select-none transition-transform duration-200 hover:scale-[1.01]"
                     />
                 </div>
             </div>

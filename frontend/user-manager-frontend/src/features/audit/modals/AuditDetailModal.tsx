@@ -82,13 +82,13 @@ export const AuditDetailModal = ({ log, isOpen, onClose }: AuditDetailModalProps
               <ActionBadge $action={log.action}>{log.action}</ActionBadge>
               <StatusBadge $status={log.status}>{log.status || AuditStatus.SUCCESS}</StatusBadge>
             </div>
-            <div className="text-lg font-bold text-[var(--color-ink)] flex items-center gap-2">
+            <div className="text-lg font-bold text-ink flex items-center gap-2">
               Detalle del Evento de Auditoría #{log.id}
             </div>
           </div>
         }
         subtitle={`Ocurrió el ${formatDate(log.createdAt)}`}
-        icon={<Shield className="w-5 h-5 text-purple-600 stroke-[2]" />}
+        icon={<Shield className="w-5 h-5 text-purple-600 stroke-2" />}
         onClose={onClose}
       />
 

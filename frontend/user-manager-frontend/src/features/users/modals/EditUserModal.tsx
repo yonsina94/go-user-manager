@@ -49,24 +49,25 @@ export const EditUserModal = ({ user, isOpen, onClose, onSuccess }: EditUserModa
                 title={
                     <>
                         Editar Usuario:{" "}
-                        <span className="font-mono text-sm text-[var(--color-ink-2)]">
+                        <span className="font-mono text-sm text-ink-2">
                             @{user.username}
                         </span>
                     </>
                 }
-                icon={<Edit3 className="w-5 h-5 text-[var(--color-accent)] stroke-[2]" />}
+                icon={<Edit3 className="w-5 h-5 text-accent stroke-2" />}
                 onClose={onClose}
             />
 
             <Modal.Body>
                 {error && (
-                    <div className="p-3.5 bg-[var(--color-danger-bg)] border border-[var(--color-danger)]/30 text-[var(--color-danger)] text-sm rounded-xl font-medium">
+                    <div className="p-3.5 bg-(--color-danger-bg) border border-(--color-danger)/30 text-(--color-danger) text-sm rounded-xl font-medium">
                         {error.message}
                     </div>
                 )}
 
                 <UserForm
-                    isEditMode={true}
+                    key={user.id}
+                    isEditMode
                     initialValues={{
                         name: user.name,
                         lastName: user.lastname,

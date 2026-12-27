@@ -1,20 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
-/* Hallmark · context: theme · mode: system | auto-schedule | light | dark */
-
-export type ThemeMode = "auto-schedule" | "system" | "light" | "dark";
-
-interface ThemeContextType {
-    mode: ThemeMode;
-    effectiveTheme: "light" | "dark";
-    setMode: (mode: ThemeMode) => void;
-}
+import { ThemeContext, type ThemeMode } from "./ThemeContext";
 
 interface ThemeProviderProps {
     children: ReactNode;
 }
-
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: ThemeProviderProps) => {
     const [mode, setModeState] = useState<ThemeMode>(() => {
@@ -78,10 +68,3 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
         </ThemeContext>
     );
 };
-
-export const useTheme = () => {
-    const context = useContext(ThemeContext);
-    if (!context) throw new Error("useTheme debe usarse dentro de un ThemeProvider");
-    return context;
-};
-

@@ -1,5 +1,7 @@
 .PHONY: install build-frontend build-backend build run run-offline run-frontend dev dev-offline ensure-air ensure-templ clean
 
+# Usar la versión de go.mod si la instalación local es anterior.
+export GOTOOLCHAIN := auto
 # Directorio de binarios
 BIN_DIR = bin
 SERVER_BIN = $(BIN_DIR)/server

@@ -1,18 +1,8 @@
-import { createContext, useContext, useEffect, useState, useCallback, useMemo, type ReactNode } from "react";
+import { useEffect, useState, useCallback, useMemo, type ReactNode } from "react";
+import { AuthContext } from "./AuthContext";
+
 import type { User } from "../../users/types/user";
 import { apiService } from "../../../services/api.service";
-
-interface AuthContextType {
-    user: User | null;
-    token: string | null;
-    isAuthenticated: boolean;
-    isLoading: boolean;
-    login: (token: string, user: User) => void;
-    logout: () => void;
-    refreshUser: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const [token, setToken] = useState<string | null>(() => localStorage.getItem("token"));
@@ -30,12 +20,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         return null;
     });
 
-    const [isLoading, setIsLoading] = useState<boolean>(true);
+    const [isLoading, setIsLoading] = useState(Boolean(token));
 
     const logout = useCallback(() => {
         apiService.logout().catch((err) => {
             console.error("Error al inhabilitar token en servidor:", err);
         });
+        setIsLoading(false);
         setToken(null);
         setUser(null);
         localStorage.removeItem("token");
@@ -65,23 +56,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     // 1. Validar token al inicio
     useEffect(() => {
-        if (token) {
-            apiService.getProfile()
-                .then((res) => {
-                    if (res.data) {
-                        setUser(res.data);
-                        localStorage.setItem("user", JSON.stringify(res.data));
-                    }
-                })
-                .catch(() => {
-                    logout();
-                })
-                .finally(() => {
-                    setIsLoading(false);
-                });
-        } else {
-            setIsLoading(false);
-        }
+        if (!token) return;
+        let active = true;
+        apiService.getProfile()
+            .then(({ data }) => {
+                if (active && data) {
+                    setUser(data);
+                    localStorage.setItem("user", JSON.stringify(data));
+                }
+            })
+            .catch(() => {
+                if (active) logout();
+            })
+            .finally(() => {
+                if (active) setIsLoading(false);
+            });
+
+        return () => {
+            active = false;
+        };
     }, [token, logout]);
 
     // 2. Sincronización multi-pestaña (si se cierra sesión en otra pestaña)
@@ -120,13 +113,4 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     );
 
     return <AuthContext value={value}>{children}</AuthContext>;
-};
-
-// Hook personalizado para consumir el contexto de forma limpia
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-    if (!context) {
-        throw new Error("useAuth debe ser utilizado dentro de un AuthProvider");
-    }
-    return context;
 };

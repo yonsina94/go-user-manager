@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useSearchResults } from "../../../hooks/useSearchResults";
+import { useCallback, useState } from "react";
 import styled from "styled-components";
 import { UserRole, type User } from "../types/user";
 import { QueryOperator, type QueryFilter } from "../../../types/query";
@@ -9,32 +10,40 @@ import { DeleteUserModal } from "../modals/DeleteUserModal";
 import { UserAvatar } from "../../../components/ui/UserAvatar";
 import { useAuth } from "../../auth/context/AuthContext";
 import { Pagination } from "../../../components/ui/Pagination";
-import { Search, UserPlus, Edit3, Trash2, Shield, User as UserIcon, CheckCircle2, XCircle, Download } from "lucide-react";
+import {
+  Search,
+  UserPlus,
+  Edit3,
+  Trash2,
+  Shield,
+  User as UserIcon,
+  CheckCircle2,
+  XCircle,
+  Download,
+} from "lucide-react";
 
 /* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · designed-as-app */
 
 const StatusBadge = styled.span.attrs<{ $active: boolean }>((props) => ({
   className: `inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition-colors ${
     props.$active
-      ? "bg-[var(--color-success-bg)] text-[var(--color-success)] border-[var(--color-success)]/30"
-      : "bg-[var(--color-danger-bg)] text-[var(--color-danger)] border-[var(--color-danger)]/30"
+      ? "bg-(--color-success-bg) text-(--color-success) border-(--color-success)/30"
+      : "bg-(--color-danger-bg) text-(--color-danger) border-(--color-danger)/30"
   }`,
 }))``;
 
 const Card = styled.div.attrs({
-  className: "bg-[var(--color-paper-2)] border border-[var(--color-rule)] rounded-2xl p-5 transition-all duration-200 hover:border-[var(--color-accent)]/50",
+  className:
+    "bg-paper-2 border border-rule rounded-2xl p-5 transition-all duration-200 hover:border-accent/50",
 })``;
 
 export const UsersPage = () => {
   const { user: currentUser, refreshUser } = useAuth();
-  const [users, setUsers] = useState<User[]>([]);
-  const [totalCount, setTotalCount] = useState<number>(0);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   // Estados de la paginacion
-   const [page, setPage] = useState<number>(1);
-   const [pageSize, setPageSize] = useState<number>(10);
+  const [page, setPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(10);
 
   // Estados para filtros dinámicos
   const [searchQuery, setSearchQuery] = useState("");
@@ -52,6 +61,7 @@ export const UsersPage = () => {
 
   const handleExportCSV = async () => {
     try {
+      setExportError(null);
       setExportingCSV(true);
       const filter: QueryFilter = {
         filters: {},
@@ -69,10 +79,22 @@ export const UsersPage = () => {
       if (searchQuery.trim()) {
         filter.search = {
           or: {
-            name: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
-            lastName: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
-            username: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
-            email: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
+            name: {
+              operator: QueryOperator.CONTAINS,
+              value: searchQuery.trim(),
+            },
+            lastName: {
+              operator: QueryOperator.CONTAINS,
+              value: searchQuery.trim(),
+            },
+            username: {
+              operator: QueryOperator.CONTAINS,
+              value: searchQuery.trim(),
+            },
+            email: {
+              operator: QueryOperator.CONTAINS,
+              value: searchQuery.trim(),
+            },
           },
         };
       }
@@ -84,25 +106,24 @@ export const UsersPage = () => {
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.setAttribute("download", `usuarios_export_${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute(
+        "download",
+        `usuarios_export_${new Date().toISOString().slice(0, 10)}.csv`,
+      );
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      setError(err.message || new Error("Error al exportar los usuarios a CSV"));
+      setExportError(err.message || "Error al exportar los usuarios a CSV");
     } finally {
       setExportingCSV(false);
     }
   };
 
   // Función de búsqueda dinámica usando el QueryFilter pattern
-  const executeFilter = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-     const filter: QueryFilter = {
+  const search = useCallback(async () => {
+    const filter: QueryFilter = {
       pagination: {
         page: page,
         length: pageSize,
@@ -111,49 +132,52 @@ export const UsersPage = () => {
       orderBy: {},
     };
 
-      // Filtro exacto por Rol
-      if (roleFilter !== "ALL") {
-        filter.filters!["role"] = roleFilter;
-      }
-
-      // Filtro exacto por Estado
-      if (statusFilter === "ACTIVE") {
-        filter.filters!["active"] = true;
-      } else if (statusFilter === "INACTIVE") {
-        filter.filters!["active"] = false;
-      }
-
-      // Búsqueda por texto (Search OR entre nombre, apellido, username y email)
-      if (searchQuery.trim()) {
-        filter.search = {
-          or: {
-            name: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
-            lastName: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
-            username: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
-            email: { operator: QueryOperator.CONTAINS, value: searchQuery.trim() },
-          },
-        };
-      }
-
-      // Ordenamiento dinámico
-      const [sortField, sortDir] = sortOrder.split("_");
-      filter.orderBy![sortField] = { order: sortDir };
-
-      const resp = await apiService.searchUsers(filter);
-      if (resp.data) {
-        setUsers(resp.data.items);
-        setTotalCount(resp.data.total);
-      }
-    } catch (err: any) {
-      setError(err.message || new Error("Error al filtrar usuarios"));
-    } finally {
-      setLoading(false);
+    // Filtro exacto por Rol
+    if (roleFilter !== "ALL") {
+      filter.filters!["role"] = roleFilter;
     }
+
+    // Filtro exacto por Estado
+    if (statusFilter === "ACTIVE") {
+      filter.filters!["active"] = true;
+    } else if (statusFilter === "INACTIVE") {
+      filter.filters!["active"] = false;
+    }
+
+    // Búsqueda por texto (Search OR entre nombre, apellido, username y email)
+    if (searchQuery.trim()) {
+      filter.search = {
+        or: {
+          name: {
+            operator: QueryOperator.CONTAINS,
+            value: searchQuery.trim(),
+          },
+          lastName: {
+            operator: QueryOperator.CONTAINS,
+            value: searchQuery.trim(),
+          },
+          username: {
+            operator: QueryOperator.CONTAINS,
+            value: searchQuery.trim(),
+          },
+          email: {
+            operator: QueryOperator.CONTAINS,
+            value: searchQuery.trim(),
+          },
+        },
+      };
+    }
+
+    // Ordenamiento dinámico
+    const [sortField, sortDir] = sortOrder.split("_");
+    filter.orderBy![sortField] = { order: sortDir };
+
+    return apiService.searchUsers(filter);
   }, [searchQuery, roleFilter, statusFilter, sortOrder, page, pageSize]);
 
-  useEffect(() => {
-    executeFilter();
-  }, [executeFilter]);
+  const { items: users, totalCount, loading, error: searchError, reload } =
+    useSearchResults(search, "Error al filtrar usuarios");
+  const error = searchError || exportError;
 
   const handleDeleteUser = (user: User) => {
     setUserToDelete(user);
@@ -170,10 +194,10 @@ export const UsersPage = () => {
       {/* Header y Botones de Acción */}
       <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[var(--color-ink)] tracking-tight">
+          <h1 className="font-display text-2xl font-bold text-ink tracking-tight">
             Usuarios ({totalCount})
           </h1>
-          <p className="text-sm text-[var(--color-ink-2)] mt-0.5">
+          <p className="text-sm text-ink-2 mt-0.5">
             Gestión centralizada y búsqueda dinámica de cuentas de usuario.
           </p>
         </div>
@@ -182,42 +206,48 @@ export const UsersPage = () => {
           <button
             onClick={handleExportCSV}
             disabled={exportingCSV}
-            className="inline-flex items-center space-x-2 px-3.5 py-2.5 bg-[var(--color-paper-2)] hover:bg-[var(--color-paper-3)] text-[var(--color-ink)] border border-[var(--color-rule)] font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center space-x-2 px-3.5 py-2.5 bg-paper-2 hover:bg-paper-3 text-ink border border-rule font-semibold text-sm rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50"
           >
-            <Download className="w-4 h-4 stroke-[2]" />
+            <Download className="w-4 h-4 stroke-2" />
             <span>{exportingCSV ? "Exportando..." : "Exportar CSV"}</span>
           </button>
 
           <button
             onClick={() => setIsCreateModalOpen(true)}
-            className="inline-flex items-center space-x-2 px-4 py-2.5 bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-accent-ink)] font-semibold text-sm rounded-xl shadow-sm transition-colors duration-150 cursor-pointer"
+            className="inline-flex items-center space-x-2 px-4 py-2.5 bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-sm rounded-xl shadow-sm transition-colors duration-150 cursor-pointer"
           >
-            <UserPlus className="w-4 h-4 stroke-[2]" />
+            <UserPlus className="w-4 h-4 stroke-2" />
             <span>Nuevo Usuario</span>
           </button>
         </div>
       </div>
 
       {/* Toolbar de Filtros Dinámicos */}
-      <div className="bg-[var(--color-paper-2)] p-4 rounded-2xl border border-[var(--color-rule)] space-y-3">
+      <div className="bg-paper-2 p-4 rounded-2xl border border-rule space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Input de Búsqueda por Texto */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-3 text-[var(--color-ink-2)] stroke-[1.75]" />
+            <Search className="w-4 h-4 absolute left-3.5 top-3 text-ink-2 stroke-[1.75]" />
             <input
               type="text"
               placeholder="Buscar por nombre, email..."
               value={searchQuery}
-              onChange={(e) => {setSearchQuery(e.target.value); setPage(1);}}
-              className="w-full pl-10 pr-3.5 py-2 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper)] text-[var(--color-ink)] focus:outline-none transition-colors"
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              className="w-full pl-10 pr-3.5 py-2 text-sm border border-rule rounded-xl bg-paper text-ink focus:outline-none transition-colors"
             />
           </div>
 
           {/* Selector de Rol */}
           <select
             value={roleFilter}
-            onChange={(e) => {setRoleFilter(e.target.value); setPage(1);}}
-            className="w-full px-3.5 py-2 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper)] text-[var(--color-ink)] focus:outline-none transition-colors cursor-pointer"
+            onChange={(e) => {
+              setRoleFilter(e.target.value);
+              setPage(1);
+            }}
+            className="w-full px-3.5 py-2 text-sm border border-rule rounded-xl bg-paper text-ink focus:outline-none transition-colors cursor-pointer"
           >
             <option value="ALL">Todos los Roles</option>
             <option value={UserRole.USER}>Usuario</option>
@@ -227,8 +257,11 @@ export const UsersPage = () => {
           {/* Selector de Estado */}
           <select
             value={statusFilter}
-            onChange={(e) => {setStatusFilter(e.target.value); setPage(1);}}
-            className="w-full px-3.5 py-2 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper)] text-[var(--color-ink)] focus:outline-none transition-colors cursor-pointer"
+            onChange={(e) => {
+              setStatusFilter(e.target.value);
+              setPage(1);
+            }}
+            className="w-full px-3.5 py-2 text-sm border border-rule rounded-xl bg-paper text-ink focus:outline-none transition-colors cursor-pointer"
           >
             <option value="ALL">Todos los Estados</option>
             <option value="ACTIVE">Activo</option>
@@ -238,8 +271,11 @@ export const UsersPage = () => {
           {/* Selector de Ordenamiento */}
           <select
             value={sortOrder}
-            onChange={(e) => {setSortOrder(e.target.value); setPage(1);}}
-            className="w-full px-3.5 py-2 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper)] text-[var(--color-ink)] focus:outline-none transition-colors cursor-pointer"
+            onChange={(e) => {
+              setSortOrder(e.target.value);
+              setPage(1);
+            }}
+            className="w-full px-3.5 py-2 text-sm border border-rule rounded-xl bg-paper text-ink focus:outline-none transition-colors cursor-pointer"
           >
             <option value="createdAt_DESC">Más recientes primero</option>
             <option value="createdAt_ASC">Más antiguos primero</option>
@@ -250,12 +286,20 @@ export const UsersPage = () => {
       </div>
 
       {/* Cargando o Error */}
-      {loading && <div className="text-left text-[var(--color-ink-2)] text-sm">Cargando usuarios...</div>}
-      {error && <div className="text-left text-[var(--color-danger)] text-sm">{error.message}</div>}
+      {loading && (
+        <div className="text-left text-ink-2 text-sm">
+          Cargando usuarios...
+        </div>
+      )}
+      {error && (
+        <div className="text-left text-(--color-danger) text-sm">
+          {error}
+        </div>
+      )}
 
       {/* Grid de Tarjetas de Usuarios */}
       {!loading && !error && users.length === 0 ? (
-        <div className="text-center py-12 text-[var(--color-ink-2)] border border-dashed border-[var(--color-rule)] rounded-2xl">
+        <div className="text-center py-12 text-ink-2 border border-dashed border-rule rounded-2xl">
           No se encontraron usuarios con los filtros aplicados.
         </div>
       ) : (
@@ -271,8 +315,11 @@ export const UsersPage = () => {
                     size={68}
                     editable={true}
                     onAvatarUpload={async (file) => {
-                      const res = await apiService.uploadUserAvatar(user.id, file);
-                      executeFilter();
+                      const res = await apiService.uploadUserAvatar(
+                        user.id,
+                        file,
+                      );
+                      reload();
                       if (currentUser?.id === user.id) {
                         await refreshUser();
                       }
@@ -280,17 +327,17 @@ export const UsersPage = () => {
                     }}
                   />
                   <div className="min-w-0 flex-1">
-                    <h3 className="font-display font-semibold text-base text-[var(--color-ink)] truncate">
+                    <h3 className="font-display font-semibold text-base text-ink truncate">
                       {user.name} {user.lastname}
                     </h3>
-                    <p className="text-xs text-[var(--color-ink-2)] truncate mb-1.5">
+                    <p className="text-xs text-ink-2 truncate mb-1.5">
                       {user.email}
                     </p>
-                    <span className="inline-flex items-center space-x-1 text-xs font-mono font-medium bg-[var(--color-paper-3)] text-[var(--color-ink-2)] px-2 py-0.5 rounded-md uppercase tracking-wider">
+                    <span className="inline-flex items-center space-x-1 text-xs font-mono font-medium bg-paper-3 text-ink-2 px-2 py-0.5 rounded-md uppercase tracking-wider">
                       {user.role === UserRole.ADMIN ? (
-                        <Shield className="w-3 h-3 text-[var(--color-accent)] stroke-[2]" />
+                        <Shield className="w-3 h-3 text-accent stroke-2" />
                       ) : (
-                        <UserIcon className="w-3 h-3 stroke-[2]" />
+                        <UserIcon className="w-3 h-3 stroke-2" />
                       )}
                       <span>{user.role}</span>
                     </span>
@@ -312,17 +359,17 @@ export const UsersPage = () => {
               </div>
 
               {/* Acciones: Editar y Eliminar */}
-              <div className="flex justify-end space-x-1 mt-4 pt-3 border-t border-[var(--color-rule)]">
+              <div className="flex justify-end space-x-1 mt-4 pt-3 border-t border-rule">
                 <button
                   onClick={() => handleEditUser(user)}
-                  className="p-2 text-[var(--color-ink-2)] hover:text-[var(--color-accent)] hover:bg-[var(--color-paper-3)] rounded-lg transition-colors cursor-pointer"
+                  className="p-2 text-ink-2 hover:text-accent hover:bg-paper-3 rounded-lg transition-colors cursor-pointer"
                   title="Editar usuario"
                 >
                   <Edit3 className="w-4 h-4 stroke-[1.75]" />
                 </button>
                 <button
                   onClick={() => handleDeleteUser(user)}
-                  className="p-2 text-[var(--color-ink-2)] hover:text-[var(--color-danger)] hover:bg-[var(--color-danger-bg)] rounded-lg transition-colors cursor-pointer"
+                  className="p-2 text-ink-2 hover:text-(--color-danger) hover:bg-(--color-danger-bg) rounded-lg transition-colors cursor-pointer"
                   title="Eliminar usuario"
                 >
                   <Trash2 className="w-4 h-4 stroke-[1.75]" />
@@ -337,7 +384,7 @@ export const UsersPage = () => {
       <CreateUserModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
-        onSuccess={executeFilter}
+        onSuccess={reload}
       />
 
       {/* Modal para Editar Usuario */}
@@ -348,7 +395,7 @@ export const UsersPage = () => {
           setIsEditModalOpen(false);
           setSelectedUser(null);
         }}
-        onSuccess={executeFilter}
+        onSuccess={reload}
       />
 
       {/* Modal para Eliminar Usuario */}
@@ -359,17 +406,19 @@ export const UsersPage = () => {
           setIsDeleteModalOpen(false);
           setUserToDelete(null);
         }}
-        onSuccess={executeFilter}
+        onSuccess={reload}
       />
 
-
-        <Pagination
-      currentPage={page}
-      pageSize={pageSize}
-      totalItems={totalCount}
-      onPageChange={(newPage) => setPage(newPage)}
-      onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(1); }}
-    />
+      <Pagination
+        currentPage={page}
+        pageSize={pageSize}
+        totalItems={totalCount}
+        onPageChange={(newPage) => setPage(newPage)}
+        onPageSizeChange={(newSize) => {
+          setPageSize(newSize);
+          setPage(1);
+        }}
+      />
     </div>
   );
 };

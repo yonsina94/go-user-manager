@@ -1,0 +1,9 @@
+{
+  "servers": {
+    "graphify": {
+      "type": "stdio",
+      "command": "${userHome}/.local/bin/graphify-mcp",
+      "args": ["--graph", "${workspaceFolder}/graphify-out/graph.json"]
+    }
+  }
+}

@@ -45,13 +45,13 @@ export const CreateUserModal = ({ isOpen, onClose, onSuccess }: CreateUserModalP
         <Modal isOpen={isOpen} onClose={onClose} size="lg">
             <Modal.Header
                 title="Crear Nuevo Usuario"
-                icon={<UserPlus className="w-5 h-5 text-[var(--color-accent)] stroke-[2]" />}
+                icon={<UserPlus className="w-5 h-5 text-accent stroke-2" />}
                 onClose={onClose}
             />
 
             <Modal.Body>
                 {error && (
-                    <div className="p-3.5 bg-[var(--color-danger-bg)] border border-[var(--color-danger)]/30 text-[var(--color-danger)] text-sm rounded-xl font-medium">
+                    <div className="p-3.5 bg-(--color-danger-bg) border border-(--color-danger)/30 text-(--color-danger) text-sm rounded-xl font-medium">
                         {error.message}
                     </div>
                 )}

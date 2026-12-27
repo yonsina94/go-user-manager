@@ -1,10 +1,10 @@
 # 🚀 Go User Manager
 
-[![Go Version](https://img.shields.io/badge/Go-1.26.4-00ADD8?style=flat&logo=go)](https://golang.org/)
-[![React Version](https://img.shields.io/badge/React-19.2.7-61DAFB?style=flat&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-6.0.2-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-8.1.1-646CFF?style=flat&logo=vite)](https://vitejs.dev/)
-[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3.2-06B6D4?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
+[![Go Version](https://img.shields.io/badge/Go-1.27.5-00ADD8?style=flat&logo=go)](https://golang.org/)
+[![React Version](https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat&logo=react)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.1.2-3178C6?style=flat&logo=typescript)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8.4.5-646CFF?style=flat&logo=vite)](https://vitejs.dev/)
+[![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.3.5-06B6D4?style=flat&logo=tailwindcss)](https://tailwindcss.com/)
 [![Docker](https://img.shields.io/badge/Docker-Supported-2496ED?style=flat&logo=docker)](https://www.docker.com/)
 
 **Go User Manager** es una plataforma full-stack moderna y completa para la gestión de usuarios, autenticación y control de accesos basada en roles (RBAC). El sistema cuenta con un backend robusto de alto rendimiento escrito en **Go (Gin + GORM)** y una interfaz SPA moderna desarrollada con **React 19, TypeScript, Vite y Tailwind CSS v4**.
@@ -58,23 +58,23 @@ Toda la aplicación frontend se compila y se embebe directamente en un **único 
 ## 🛠️ Tecnologías y Herramientas
 
 ### Backend
-- **[Go 1.26.4](https://golang.org/)**: Lenguaje principal de alto rendimiento y concurrencia.
+- **[Go 1.27.5](https://golang.org/)**: Lenguaje principal de alto rendimiento y concurrencia.
 - **[Gin Gonic 1.12](https://github.com/gin-gonic/gin)**: Framework web HTTP rápido y flexible.
 - **[GORM 1.31](https://gorm.io/)**: ORM para interacción fluida con PostgreSQL.
 - **[Slog + Lumberjack + Tint]**: Logging estructurado JSON/Text con colores en consola, rotación de archivos y **Data Masking** para ocultar contraseñas, tokens y emails.
-- **[MinIO Go SDK 7.2](https://min.io/)**: Almacenamiento de objetos compatible con AWS S3 para avatares.
+- **[MinIO Go SDK 7.4](https://min.io/)**: Almacenamiento de objetos compatible con AWS S3 para avatares.
 - **[Templ 0.3](https://templ.guide/)**: Componentes y plantillas HTML con tipado estricto en Go.
 - **[Viper 1.21](https://github.com/spf13/viper)**: Gestión centralizada de configuración y variables de entorno.
 
 ### Frontend
-- **[React 19.2](https://react.dev/)**: Biblioteca UI moderna con soporte para Form Actions nativos (`action={...}`), concurrencia (`useTransition`) y React Compiler.
-- **[TypeScript 6.0](https://www.typescriptlang.org/)**: Sistema de tipos estático estricto.
-- **[Vite 8.1](https://vitejs.dev/)**: Tooling frontend y dev-server ultra rápido con HMR.
-- **[Tailwind CSS 4.3](https://tailwindcss.com/) & [Styled Components 6.4]**: Estilizado utility-first combinado con componentes estilizados y tokens OKLCH.
-- **[Lucide React 1.26](https://lucide.dev/)**: Iconografía vectorial stroke-consistent que sustituye emojis del sistema.
+- **[React 19.3](https://react.dev/)**: Biblioteca UI moderna con soporte para Form Actions nativos (`action={...}`), concurrencia (`useTransition`) y React Compiler.
+- **[TypeScript 7.1.2](https://www.typescriptlang.org/)**: Sistema de tipos estático estricto.
+- **[Vite 8.4.5](https://vitejs.dev/)**: Tooling frontend y dev-server ultra rápido con HMR.
+- **[Tailwind CSS 4.3](https://tailwindcss.com/) & [Styled Components 6.7]**: Estilizado utility-first combinado con componentes estilizados y tokens OKLCH.
+- **[Lucide React 1.90](https://lucide.dev/)**: Iconografía vectorial stroke-consistent que sustituye emojis del sistema.
 - **[Google Fonts]**: Emparejamiento tipográfico moderno (*Space Grotesk* para encabezados, *Inter* para cuerpo, *JetBrains Mono* para código/roles).
 - **[React Router DOM v7](https://reactrouter.com/)**: Enrutamiento para SPA.
-- **[Oxlint 1.71](https://oxc.rs/)**: Linter ultra rápido en Rust para JS/TS.
+- **[Oxlint 1.97](https://oxc.rs/)**: Linter ultra rápido en Rust para JS/TS.
 
 ### Herramientas de Desarrollo
 - **[Air](https://github.com/air-verse/air)**: Live reload para el backend en Go.
@@ -257,8 +257,8 @@ El proyecto cuenta con un módulo especializado de **Logging con Data Masking** 
 ## 🚀 Instalación y Desarrollo Local
 
 ### Prerrequisitos
-- **[Go 1.26+](https://golang.org/dl/)**
-- **[Node.js 20+]** y **[pnpm](https://pnpm.io/)**
+- **[Go 1.27.5+](https://golang.org/dl/)**
+- **[Node.js 26.15.1](https://nodejs.org/)** y **[pnpm 12.30.1](https://pnpm.io/)**
 - **[Docker & Docker Compose](https://www.docker.com/)** (para ejecutar PostgreSQL, MinIO y Mailpit)
 
 ### 1. Clonar el repositorio y configurar entorno
@@ -325,6 +325,18 @@ Al abrir el proyecto en VS Code con la extensión *Dev Containers*, se inician a
 - **MinIO**: Almacenamiento S3 para fotos de avatar.
   - API S3: `http://localhost:9000`
   - Consola Web: `http://localhost:9001` (Usuario: `minioadmin` / Clave: `minioadminpassword`)
+
+### Restauración de Ponytail
+
+Al crear o reconstruir el contenedor, [restore-ponytail.sh](.devcontainer/restore-ponytail.sh) registra el marketplace `DietrichGebert/ponytail` e instala y habilita `ponytail@ponytail` para el usuario del contenedor. Usa la CLI de Codex mediante `npx` y requiere acceso a npm y GitHub. Para repetir la instalación, ejecuta `bash .devcontainer/restore-ponytail.sh`.
+
+### Restauración de Graphify MCP
+
+Al crear o reconstruir el contenedor, [restore-mcp.sh](.devcontainer/restore-mcp.sh) instala `uv` con Homebrew si hace falta. Después usa `uv` para instalar Graphify con soporte MCP y restaura su skill de Codex. Para repetir el proceso desde la raíz, ejecuta `bash .devcontainer/restore-mcp.sh`.
+
+[Codex](.codex/config.toml) y [VS Code](.vscode/mcp.json) inician el servidor local por entrada y salida estándar cuando lo necesitan. El editor puede solicitar confianza en el proyecto o en el servidor. Los conectores de cuenta se gestionan por separado.
+
+Si falta `graphify-out/graph.json`, el script genera un grafo de código. Conserva el grafo existente durante el rebuild. Para actualizarlo e incluir la documentación, ejecuta `/graphify .` en Codex.
 
 ---
 

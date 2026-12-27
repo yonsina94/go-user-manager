@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import styled from "styled-components";
 import { UserRole } from "../types/user";
 
@@ -24,24 +24,24 @@ interface UserFormProps {
 /* Hallmark · component: form · genre: modern-minimal · design-system: design.md */
 
 export const FormLabel = styled.label.attrs({
-    className: "block text-xs font-semibold uppercase tracking-wider text-[var(--color-ink-2)] mb-1.5 text-left",
+    className: "block text-xs font-semibold uppercase tracking-wider text-ink-2 mb-1.5 text-left",
 })``;
 
 export const FormInput = styled.input.attrs({
     className:
-        "w-full px-3.5 py-2.5 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper)] text-[var(--color-ink)] focus:outline-none transition-colors",
+        "w-full px-3.5 py-2.5 text-sm border border-rule rounded-xl bg-paper text-ink focus:outline-none transition-colors",
 })``;
 
 export const FormSelect = styled.select.attrs({
     className:
-        "w-full px-3.5 py-2.5 text-sm border border-[var(--color-rule)] rounded-xl bg-[var(--color-paper)] text-[var(--color-ink)] focus:outline-none transition-colors cursor-pointer",
+        "w-full px-3.5 py-2.5 text-sm border border-rule rounded-xl bg-paper text-ink focus:outline-none transition-colors cursor-pointer",
 })``;
 
 export const Button = styled.button.attrs<{ $variant?: "primary" | "secondary" }>((props) => ({
     className: `px-4 py-2.5 rounded-xl font-semibold text-sm shadow-xs transition-colors duration-150 cursor-pointer ${
         props.$variant === "secondary"
-            ? "border border-[var(--color-rule)] text-[var(--color-ink-2)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-3)]"
-            : "bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)] text-[var(--color-accent-ink)] disabled:opacity-50"
+            ? "border border-rule text-ink-2 hover:text-ink hover:bg-paper-3"
+            : "bg-accent hover:bg-accent-hover text-accent-ink disabled:opacity-50"
     }`,
 }))``;
 
@@ -55,6 +55,7 @@ const defaultState: UserFormValues = {
     active: true,
 };
 
+/** Usa initialValues solo al montar. Para editar otro usuario, cambia la key del formulario. */
 export const UserForm = ({
     initialValues,
     isEditMode = false,
@@ -64,12 +65,6 @@ export const UserForm = ({
     loading = false,
 }: UserFormProps) => {
     const [formData, setFormData] = useState<UserFormValues>({ ...defaultState, ...initialValues });
-
-    useEffect(() => {
-        if (initialValues) {
-            setFormData((prev) => ({ ...prev, ...initialValues }));
-        }
-    }, [initialValues]);
 
     const handleChange = (field: keyof UserFormValues, value: any) => {
         setFormData((prev) => ({ ...prev, [field]: value }));
